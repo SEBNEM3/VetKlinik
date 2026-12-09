@@ -1,0 +1,23 @@
+## Derleme çıktıları
+bin/
+obj/
+publish/
+
+## Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+
+## Yerel veritabanı (her makinede migration ile yeniden oluşur)
+*.db
+*.db-shm
+*.db-wal
+
+## Kullanıcıların yüklediği fotoğraflar
+wwwroot/uploads/
+
+## Gizli ayarlar (bağlantı dizesi parolaları, API anahtarları buraya konur, depoya GİRMEZ)
+appsettings.Development.json
+appsettings.*.local.json
+secrets.json
