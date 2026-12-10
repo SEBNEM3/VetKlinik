@@ -1,4 +1,4 @@
-# 🐾 Pati Dostu — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+# 🐾 ŞebVet — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
 | | |
 |---|---|
@@ -14,7 +14,7 @@ Sakarya Üniversitesi · Web Programlama Dersi · 2026-2027 Güz Dönemi Proje �
 
 ## 1. Projenin Tanıtımı
 
-**Pati Dostu**, ASP.NET Core MVC (.NET 10) ile geliştirilmiş bir veteriner kliniği yönetim sistemidir.
+**ŞebVet**, ASP.NET Core MVC (.NET 10) ile geliştirilmiş bir veteriner kliniği yönetim sistemidir.
 
 - **Hayvan sahipleri** üye olur, evcil hayvanlarını (fotoğrafıyla) kaydeder, aşı takvimini izler ve uygun hekim/saat seçerek online randevu alır.
 - **Veteriner hekimler** kendilerine gelen randevuları onaylar/reddeder, muayene notu girer, çalışma saatlerini yönetir.
@@ -54,7 +54,7 @@ Tarayıcıda `http://localhost:5080` açılır. İlk açılışta roller, admin 
 | Rol | E-posta |
 |---|---|
 | Admin | `b241200379@sakarya.edu.tr` |
-| Veteriner | `ayse@vetklinik.com`, `mehmet@vetklinik.com`, `zeynep@vetklinik.com` |
+| Veteriner | `ayse@vetklinik.com`, `mehmet@vetklinik.com`, `sebnem@vetklinik.com` |
 | Üye | `uye@vetklinik.com` (Pamuk, Karabaş), `uye2@vetklinik.com` (Boncuk) |
 
 > Bağlantı dizesinde parola yoktur (SQLite dosyası). Parola/anahtar gerektiren ayarlar `appsettings.Development.json` veya *User Secrets* içinde tutulur ve `.gitignore` ile depoya alınmaz.
@@ -208,7 +208,7 @@ Host: localhost:5080
   },
   {
     "veterinerId": 3,
-    "veterinerAdi": "Vet. Hek. Zeynep Demir",
+    "veterinerAdi": "Vet. Hek. Şebnem Şahin",
     "saatler": ["10:00", "10:15", "..."]
   }
 ]
