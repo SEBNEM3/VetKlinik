@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ŞebVet Veteriner Kliniği</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-vet shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index"><img src="~/img/logo.svg" alt="ŞebVet" /><span>ŞebVet</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="anaMenu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+
+                    @if (User.IsInRole(Roller.Uye))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Randevular" asp-action="Index">Randevularım</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="AsiKayitlari" asp-action="Index">Aşı Takvimi</a></li>
+                        <li class="nav-item"><a class="btn btn-light btn-sm ms-lg-2 mt-1" asp-controller="Randevular" asp-action="Create">+ Randevu Al</a></li>
+                    }
+                    @if (User.IsInRole(Roller.Veteriner))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Randevular" asp-action="Index">Randevularım</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Randevular" asp-action="Index" asp-route-durum="Bekliyor">Onay Bekleyenler</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvanlar" asp-action="Index">Hastalarım</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Musaitlik" asp-action="Index">Çalışma Saatlerim</a></li>
+                    }
+                    @if (User.IsInRole(Roller.Admin))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Paneli</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Yönetim</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="KlinikAyarlari">Klinik ve Çalışma Saatleri</a></li>
+                                <li><a class="dropdown-item" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                                <li><a class="dropdown-item" asp-controller="Uzmanliklar" asp-action="Index">Uzmanlık Alanları</a></li>
+                                <li><a class="dropdown-item" asp-controller="Veterinerler" asp-action="Index">Veteriner Hekimler</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item" asp-controller="Randevular" asp-action="Index">Randevular</a></li>
+                                <li><a class="dropdown-item" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlar</a></li>
+                                <li><a class="dropdown-item" asp-controller="AsiKayitlari" asp-action="Index">Aşı Kayıtları</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Kullanicilar">Kullanıcılar</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Rapor">Rapor (REST API)</a></li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+
+                <ul class="navbar-nav">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Profil" asp-action="Index">👤 @User.Identity.Name</a></li>
+                        <li class="nav-item">
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-light btn-sm mt-1 ms-lg-2">Çıkış</button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Giriş</a></li>
+                        <li class="nav-item"><a class="btn btn-light btn-sm mt-1 ms-lg-2" asp-controller="Account" asp-action="Register">Üye Ol</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4 flex-grow-1">
+        @if (TempData["Basari"] is string basari)
+        {
+            <div class="alert alert-success alert-dismissible fade show">@basari
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        }
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">@hata
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer py-4 mt-4">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+            <span class="d-flex align-items-center gap-2">
+                <img src="~/img/logo.svg" alt="" width="28" height="28" />
+                &copy; 2026 ŞebVet Veteriner Kliniği · Şebnem Şahin · Web Programlama Projesi
+            </span>
+            <span>ASP.NET Core MVC · EF Core · Identity · REST API · MCP</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

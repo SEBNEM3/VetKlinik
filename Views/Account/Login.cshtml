@@ -1,0 +1,40 @@
+@model GirisViewModel
+@{
+    ViewData["Title"] = "Giriş";
+}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-3 text-vet">Giriş Yap</h3>
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="mb-2"></div>
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autofocus />
+                        <span asp-validation-for="Email"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Sifre" class="form-label"></label>
+                        <input asp-for="Sifre" class="form-control" />
+                        <span asp-validation-for="Sifre"></span>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input asp-for="BeniHatirla" class="form-check-input" />
+                        <label asp-for="BeniHatirla" class="form-check-label"></label>
+                    </div>
+                    <button type="submit" class="btn btn-vet w-100">Giriş</button>
+                </form>
+                <p class="mt-3 mb-0 text-center">Hesabınız yok mu? <a asp-action="Register">Üye olun</a></p>
+            </div>
+        </div>
+        <div class="alert alert-light border small mt-3">
+            <strong>Demo hesaplar</strong> (şifre: <code>sau</code>)<br />
+            Admin: b241200379@sakarya.edu.tr<br />
+            Veteriner: ayse@vetklinik.com · mehmet@vetklinik.com · sebnem@vetklinik.com<br />
+            Üye: uye@vetklinik.com · uye2@vetklinik.com
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

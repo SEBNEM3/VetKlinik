@@ -1,0 +1,46 @@
+@model KayitViewModel
+@{
+    ViewData["Title"] = "Üye Ol";
+}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-3 text-vet">Üye Ol</h3>
+                <p class="text-muted small">Üye olduktan sonra evcil hayvanlarınızı ekleyip online randevu alabilirsiniz.</p>
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="mb-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="AdSoyad" class="form-label"></label>
+                        <input asp-for="AdSoyad" class="form-control" />
+                        <span asp-validation-for="AdSoyad"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Telefon" class="form-label"></label>
+                        <input asp-for="Telefon" class="form-control" placeholder="05xx xxx xx xx" />
+                        <span asp-validation-for="Telefon"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Sifre" class="form-label"></label>
+                            <input asp-for="Sifre" class="form-control" />
+                            <span asp-validation-for="Sifre"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SifreTekrar" class="form-label"></label>
+                            <input asp-for="SifreTekrar" class="form-control" />
+                            <span asp-validation-for="SifreTekrar"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-vet w-100">Kayıt Ol</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

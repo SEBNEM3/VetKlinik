@@ -1,0 +1,107 @@
+/* =========================================================
+   ŞebVet teması — mor / lila
+   ========================================================= */
+:root {
+    --vet-ana: #7b4bb7;      /* ana mor */
+    --vet-koyu: #5b3191;     /* koyu mor (hover) */
+    --vet-lila: #b99be3;     /* lila vurgu */
+    --vet-acik: #f4effb;     /* çok açık lila zemin */
+    --vet-yazi: #2e2140;     /* koyu metin */
+    --bs-font-sans-serif: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    font-family: var(--bs-font-sans-serif);
+    color: var(--vet-yazi);
+    background: #fcfaff;
+}
+
+h1, h2, h3, h4, h5, .navbar-brand { font-weight: 600; }
+
+/* ---------- Renk yardımcıları ---------- */
+.bg-vet { background: linear-gradient(90deg, var(--vet-koyu), var(--vet-ana)) !important; }
+.bg-vet-acik { background-color: var(--vet-acik) !important; }
+.text-vet { color: var(--vet-ana) !important; }
+.btn-vet { background-color: var(--vet-ana); border-color: var(--vet-ana); color: #fff; }
+.btn-vet:hover, .btn-vet:focus { background-color: var(--vet-koyu); border-color: var(--vet-koyu); color: #fff; }
+.btn-outline-vet { border-color: var(--vet-ana); color: var(--vet-ana); }
+.btn-outline-vet:hover, .btn-check:checked + .btn-outline-vet { background-color: var(--vet-ana); color: #fff; }
+a { color: var(--vet-ana); }
+a:hover { color: var(--vet-koyu); }
+.form-control:focus, .form-select:focus { border-color: var(--vet-lila); box-shadow: 0 0 0 .2rem rgba(123, 75, 183, .2); }
+.form-check-input:checked { background-color: var(--vet-ana); border-color: var(--vet-ana); }
+.nav-tabs .nav-link.active { color: var(--vet-ana); font-weight: 600; }
+
+/* ---------- Navbar ---------- */
+.navbar-brand img { width: 34px; height: 34px; margin-right: .4rem; }
+.navbar-brand span { letter-spacing: .5px; }
+.navbar .nav-link { font-weight: 500; }
+
+/* ---------- Kartlar ---------- */
+.card { border: 1px solid #ece4f7; border-radius: .9rem; }
+.card-header { border-radius: .9rem .9rem 0 0 !important; }
+.kart-hover { transition: transform .15s, box-shadow .15s; }
+.kart-hover:hover { transform: translateY(-4px); box-shadow: 0 .75rem 1.5rem rgba(91, 49, 145, .12); }
+
+/* ---------- Ana sayfa ---------- */
+.hero {
+    background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.18) 0, transparent 35%),
+                linear-gradient(135deg, var(--vet-koyu), var(--vet-ana) 55%, #a07ad8);
+    color: #fff;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    position: relative;
+}
+.hero .lead { opacity: .92; }
+.hero-logo { width: 100%; max-width: 260px; filter: drop-shadow(0 1rem 2rem rgba(0,0,0,.25)); animation: suzul 4s ease-in-out infinite; }
+@keyframes suzul { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.hero-rozet { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); border-radius: 2rem; padding: .35rem .9rem; display: inline-block; font-size: .85rem; }
+.hero-bilgi { background: rgba(255,255,255,.12); border-radius: .75rem; padding: .6rem 1rem; }
+
+.ozellik-ikon {
+    width: 56px; height: 56px; border-radius: 1rem;
+    background: var(--vet-acik); color: var(--vet-ana);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.7rem; margin-bottom: .8rem;
+}
+.bolum-baslik { font-weight: 700; color: var(--vet-yazi); }
+.bolum-baslik::after { content: ""; display: block; width: 56px; height: 4px; border-radius: 2px; background: var(--vet-lila); margin-top: .5rem; }
+
+.hizmet-ikon { font-size: 2rem; }
+.hizmet-fiyat { background: var(--vet-acik); color: var(--vet-koyu); border-radius: 2rem; padding: .2rem .8rem; font-weight: 600; }
+
+.hekim-avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--vet-lila), var(--vet-ana));
+    color: #fff; font-weight: 700; font-size: 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto .75rem;
+    box-shadow: 0 .5rem 1rem rgba(123, 75, 183, .25);
+}
+.badge-lila { background: var(--vet-acik); color: var(--vet-koyu); font-weight: 500; }
+
+.iletisim-serit { background: var(--vet-acik); border-radius: 1.25rem; }
+
+/* ---------- Panel / istatistik ---------- */
+.istatistik { border-left: 4px solid var(--vet-ana); }
+.istatistik .sayi { font-size: 2rem; font-weight: 700; color: var(--vet-ana); }
+
+/* ---------- Evcil hayvan ---------- */
+.hayvan-foto { width: 100%; max-height: 260px; object-fit: cover; border-radius: .75rem; }
+.hayvan-foto-kucuk { width: 48px; height: 48px; object-fit: cover; border-radius: 50%; }
+.hayvan-ikon { font-size: 2.2rem; }
+
+/* ---------- Randevu ---------- */
+.saat-btn { min-width: 70px; margin: 0 .3rem .4rem 0; }
+
+/* ---------- Doğrulama ---------- */
+.field-validation-error, .validation-summary-errors { color: #dc3545; font-size: .9rem; }
+.input-validation-error { border-color: #dc3545 !important; }
+
+/* ---------- Rapor / kod ---------- */
+.rapor-bar { height: 10px; background: linear-gradient(90deg, var(--vet-lila), var(--vet-ana)); border-radius: 5px; }
+pre.kod { background: #241a33; color: #e6dcf5; padding: 1rem; border-radius: .5rem; font-size: .85rem; white-space: pre-wrap; word-break: break-all; }
+
+/* ---------- Footer ---------- */
+footer.site-footer { background: #241a33; color: #cbbde3; }
+footer.site-footer a { color: #e6dcf5; }
