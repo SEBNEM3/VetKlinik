@@ -1,0 +1,18 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Sil";
+    int randevuSayisi = ViewBag.RandevuSayisi;
+}
+<h2 class="text-danger">Hizmeti sil</h2>
+<p><strong>@Model.Ad</strong> (@Model.SureDakika dk, @Model.Ucret.ToString("N2") ₺) silinecek.</p>
+@if (randevuSayisi > 0)
+{
+    <div class="alert alert-warning">Bu hizmete ait @randevuSayisi randevu var, silinemez. Bunun yerine <a asp-action="Edit" asp-route-id="@Model.Id">pasif yapabilirsiniz</a>.</div>
+}
+else
+{
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Evet, sil</button>
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    </form>
+}

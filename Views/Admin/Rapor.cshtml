@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "Rapor";
+    var ayBasi = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-1);
+    var aySonu = DateTime.Today.AddMonths(1);
+}
+<h2 class="text-vet">Hizmet Türüne Göre Randevu ve Ciro Raporu</h2>
+<p class="text-muted">Bu sayfa verileri sunucuda HTML olarak üretmez; tarayıcı jQuery ile
+    <code>GET /api/raporlar/hizmet</code> REST API ucuna istek atar ve dönen JSON'u tabloya çizer.</p>
+
+<div class="card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label" for="baslangic">Başlangıç</label>
+            <input type="date" id="baslangic" class="form-control" value="@ayBasi.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="bitis">Bitiş</label>
+            <input type="date" id="bitis" class="form-control" value="@aySonu.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-3">
+            <button id="raporGetir" class="btn btn-vet w-100">Raporu Getir</button>
+        </div>
+        <div class="col-md-3 small text-muted" id="istekBilgisi"></div>
+    </div>
+</div>
+
+<div id="raporHata" class="alert alert-danger d-none"></div>
+
+<div class="row g-3 mb-3" id="ozet"></div>
+
+<table class="table table-striped align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Hizmet</th><th class="text-center">Toplam</th><th class="text-center">Bekleyen</th>
+            <th class="text-center">Onaylı</th><th class="text-center">Tamamlanan</th><th class="text-center">İptal/Red</th>
+            <th class="text-end">Ciro (₺)</th><th class="text-end">Beklenen (₺)</th><th style="width:15%"></th>
+        </tr>
+    </thead>
+    <tbody id="raporGovde"><tr><td colspan="9" class="text-muted">Yükleniyor...</td></tr></tbody>
+</table>
+
+@section Scripts {
+<script>
+    function para(x) { return Number(x).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function guvenli(s) { return $('<div>').text(s).html(); } // XSS'e karşı metni kaçışla
+
+    function raporGetir() {
+        var params = { baslangic: $('#baslangic').val(), bitis: $('#bitis').val() };
+        $('#istekBilgisi').text('GET /api/raporlar/hizmet?' + $.param(params));
+        $('#raporHata').addClass('d-none');
+
+        $.getJSON('/api/raporlar/hizmet', params)
+            .done(function (veri) {
+                var govde = $('#raporGovde').empty();
+                if (veri.length === 0) { govde.append('<tr><td colspan="9" class="text-muted">Bu aralıkta randevu yok.</td></tr>'); }
+                var maks = Math.max.apply(null, veri.map(function (x) { return x.ciro; }).concat([1]));
+                var top = { randevu: 0, ciro: 0, beklenen: 0 };
+                veri.forEach(function (r) {
+                    top.randevu += r.toplamRandevu; top.ciro += r.ciro; top.beklenen += r.beklenenCiro;
+                    govde.append('<tr>' +
+                        '<td>' + guvenli(r.hizmetAdi) + '</td>' +
+                        '<td class="text-center">' + r.toplamRandevu + '</td>' +
+                        '<td class="text-center">' + r.bekleyen + '</td>' +
+                        '<td class="text-center">' + r.onaylanan + '</td>' +
+                        '<td class="text-center">' + r.tamamlanan + '</td>' +
+                        '<td class="text-center">' + r.iptalVeyaRed + '</td>' +
+                        '<td class="text-end fw-bold">' + para(r.ciro) + '</td>' +
+                        '<td class="text-end">' + para(r.beklenenCiro) + '</td>' +
+                        '<td><div class="rapor-bar" style="width:' + (r.ciro / maks * 100) + '%"></div></td>' +
+                        '</tr>');
+                });
+                $('#ozet').html(
+                    kutu('Toplam Randevu', top.randevu) +
+                    kutu('Gerçekleşen Ciro', para(top.ciro) + ' ₺') +
+                    kutu('Beklenen Ciro (onaylı)', para(top.beklenen) + ' ₺'));
+            })
+            .fail(function (xhr) {
+                var mesaj = (xhr.responseJSON && xhr.responseJSON.mesaj) || ('Hata: ' + xhr.status);
+                $('#raporHata').text(mesaj).removeClass('d-none');
+            });
+    }
+    function kutu(baslik, deger) {
+        return '<div class="col-md-4"><div class="card istatistik"><div class="card-body"><div class="sayi">' + deger +
+               '</div><div class="text-muted small">' + baslik + '</div></div></div></div>';
+    }
+    $('#raporGetir').on('click', raporGetir);
+    raporGetir();
+</script>
+}

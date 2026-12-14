@@ -1,0 +1,73 @@
+@model AdminPanelViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-vet mb-0">Admin Paneli</h2>
+    <div>
+        <a class="btn btn-outline-vet btn-sm" asp-action="KlinikAyarlari">Klinik Ayarları</a>
+        <a class="btn btn-vet btn-sm" asp-action="Rapor">Raporlar</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    @{
+        var kutular = new (string Baslik, string Deger, string Link)[]
+        {
+            ("Onay Bekleyen Randevu", Model.BekleyenRandevu.ToString(), Url.Action("Index", "Randevular", new { durum = "Bekliyor" })!),
+            ("Bugünkü Randevu", Model.BugunkuRandevu.ToString(), Url.Action("Index", "Randevular")!),
+            ("30 Günde Yaklaşan Aşı", Model.YaklasanAsiSayisi.ToString(), Url.Action("Index", "AsiKayitlari", new { filtre = "yaklasan" })!),
+            ("Bu Ay Ciro", Model.BuAyCiro.ToString("N2") + " ₺", Url.Action("Rapor")!),
+            ("Üye", Model.UyeSayisi.ToString(), Url.Action("Kullanicilar")!),
+            ("Veteriner Hekim", Model.VeterinerSayisi.ToString(), Url.Action("Index", "Veterinerler")!),
+            ("Evcil Hayvan", Model.HayvanSayisi.ToString(), Url.Action("Index", "EvcilHayvanlar")!),
+            ("Aktif Hizmet", Model.HizmetSayisi.ToString(), Url.Action("Index", "Hizmetler")!)
+        };
+    }
+    @foreach (var k in kutular)
+    {
+        <div class="col-6 col-md-3">
+            <a href="@k.Link" class="text-decoration-none text-dark">
+                <div class="card istatistik kart-hover h-100">
+                    <div class="card-body">
+                        <div class="sayi">@k.Deger</div>
+                        <div class="text-muted small">@k.Baslik</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="card">
+    <div class="card-header bg-white"><strong>Onay bekleyen randevular</strong></div>
+    <div class="card-body p-0">
+        @if (!Model.SonBekleyenler.Any())
+        {
+            <p class="p-3 mb-0 text-muted">Onay bekleyen randevu yok.</p>
+        }
+        else
+        {
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light"><tr><th>Tarih</th><th>Hayvan</th><th>Hizmet</th><th>Hekim</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.SonBekleyenler)
+                    {
+                        <tr>
+                            <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@(r.EvcilHayvan?.Ad)</td>
+                            <td>@(r.Hizmet?.Ad)</td>
+                            <td>@(r.Veteriner?.TamAd)</td>
+                            <td class="text-end">
+                                <form asp-controller="Randevular" asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    <button class="btn btn-success btn-sm">Onayla</button>
+                                </form>
+                                <a class="btn btn-outline-secondary btn-sm" asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

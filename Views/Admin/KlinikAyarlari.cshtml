@@ -1,0 +1,50 @@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik Ayarları";
+}
+<h2 class="text-vet mb-3">Klinik Bilgileri ve Çalışma Saatleri</h2>
+<div class="card col-lg-8">
+    <div class="card-body">
+        <form asp-action="KlinikAyarlari" method="post">
+            <div asp-validation-summary="ModelOnly" class="mb-2"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Adres" class="form-label"></label>
+                <input asp-for="Adres" class="form-control" />
+                <span asp-validation-for="Adres"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" class="form-control" />
+                    <span asp-validation-for="Telefon"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AcilisSaati" class="form-label"></label>
+                    <input asp-for="AcilisSaati" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                    <span asp-validation-for="AcilisSaati"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="KapanisSaati" class="form-label"></label>
+                    <input asp-for="KapanisSaati" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                    <span asp-validation-for="KapanisSaati"></span>
+                </div>
+            </div>
+            <p class="small text-muted">Hekimlerin müsaitlik saatleri bu aralığın dışına taşsa bile randevular klinik saatleriyle sınırlandırılır.</p>
+            <button type="submit" class="btn btn-vet">Kaydet</button>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

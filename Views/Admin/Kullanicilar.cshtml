@@ -1,0 +1,20 @@
+@model List<KullaniciSatiri>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+<h2 class="text-vet mb-3">Kullanıcılar</h2>
+<table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>Hayvan</th><th>Kayıt</th></tr></thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.AdSoyad</td>
+                <td>@u.Email</td>
+                <td><span class="badge bg-secondary">@u.Roller</span></td>
+                <td>@u.HayvanSayisi</td>
+                <td>@u.KayitTarihi.ToString("dd.MM.yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>
