@@ -1,0 +1,71 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+    var kultur = System.Globalization.CultureInfo.CurrentCulture;
+    var yeni = (MusaitlikSaati)ViewBag.YeniKayit;
+    // Pazartesi'den başlayan gün listesi
+    var gunler = Enumerable.Range(1, 7).Select(i => (DayOfWeek)(i % 7)).ToList();
+}
+<h2 class="text-vet">Müsaitlik Saatleri — @Model.TamAd</h2>
+<p class="text-muted">Hayvan sahipleri yalnızca bu aralıklara (ve klinik çalışma saatlerine) randevu alabilir.</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        <table class="table align-middle">
+            <thead class="table-light"><tr><th>Gün</th><th>Başlangıç</th><th>Bitiş</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var m in Model.MusaitlikSaatleri.OrderBy(m => ((int)m.Gun + 6) % 7).ThenBy(m => m.BaslangicSaati))
+                {
+                    <tr>
+                        <td>@kultur.DateTimeFormat.GetDayName(m.Gun)</td>
+                        <td>@m.BaslangicSaati.ToString("HH:mm")</td>
+                        <td>@m.BitisSaati.ToString("HH:mm")</td>
+                        <td class="text-end">
+                            <form asp-action="Sil" asp-route-id="@m.Id" method="post" data-onay="Bu aralık silinsin mi?">
+                                <button class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.MusaitlikSaatleri.Any())
+                {
+                    <tr><td colspan="4" class="text-muted">Henüz müsaitlik tanımlanmamış.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white"><strong>Yeni aralık ekle</strong></div>
+            <div class="card-body">
+                <form asp-action="Ekle" method="post">
+                    <input type="hidden" name="VeterinerId" value="@yeni.VeterinerId" />
+                    <div class="mb-2">
+                        <label class="form-label" for="Gun">Gün</label>
+                        <select class="form-select" name="Gun" id="Gun">
+                            @foreach (var g in gunler)
+                            {
+                                <option value="@((int)g)">@kultur.DateTimeFormat.GetDayName(g)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-2">
+                            <label class="form-label" for="BaslangicSaati">Başlangıç</label>
+                            <input type="time" class="form-control" name="BaslangicSaati" id="BaslangicSaati" value="09:00" required />
+                        </div>
+                        <div class="col-6 mb-2">
+                            <label class="form-label" for="BitisSaati">Bitiş</label>
+                            <input type="time" class="form-control" name="BitisSaati" id="BitisSaati" value="17:00" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-vet w-100">Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@if (User.IsInRole(Roller.Admin))
+{
+    <a class="btn btn-link mt-3" asp-controller="Veterinerler" asp-action="Details" asp-route-id="@Model.Id">Hekim detayına dön</a>
+}
