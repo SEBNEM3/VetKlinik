@@ -1,0 +1,33 @@
+@model AsiKaydi
+<div asp-validation-summary="ModelOnly" class="mb-2"></div>
+<div class="mb-3">
+    <label asp-for="AsiAdi" class="form-label"></label>
+    <input asp-for="AsiAdi" class="form-control" list="asiOnerileri" placeholder="Örn: Kuduz" />
+    <datalist id="asiOnerileri">
+        <option value="Kuduz"></option>
+        <option value="Karma Aşı (FVRCP)"></option>
+        <option value="Karma Aşı (DHPPi+L)"></option>
+        <option value="Lösemi (FeLV)"></option>
+        <option value="Bronşin"></option>
+        <option value="İç-Dış Parazit"></option>
+    </datalist>
+    <span asp-validation-for="AsiAdi"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="YapilmaTarihi" class="form-label"></label>
+        <input asp-for="YapilmaTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="YapilmaTarihi"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="SonrakiDozTarihi"></span>
+        <div class="form-text">Tek dozluk aşılar için boş bırakın.</div>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Notlar" class="form-label"></label>
+    <textarea asp-for="Notlar" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Notlar"></span>
+</div>

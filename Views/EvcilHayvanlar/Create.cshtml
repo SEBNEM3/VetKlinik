@@ -1,0 +1,13 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Evcil Hayvan Ekle";
+}
+<h2 class="text-vet mb-3">Evcil Hayvan Ekle</h2>
+<div class="card col-lg-8"><div class="card-body">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <partial name="_Form" model="Model" />
+        <button type="submit" class="btn btn-vet">Kaydet</button>
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

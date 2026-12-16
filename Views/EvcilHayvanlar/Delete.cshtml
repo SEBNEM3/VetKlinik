@@ -1,0 +1,18 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Sil - " + Model.Ad;
+    int randevuSayisi = ViewBag.RandevuSayisi;
+}
+<h2 class="text-danger">@Model.Ad silinsin mi?</h2>
+<p>@Model.Tur · @Model.Irk · @Model.Yas</p>
+<div class="alert alert-warning">
+    Hayvanın tüm aşı kayıtları silinecek.
+    @if (randevuSayisi > 0)
+    {
+        <span>Ayrıca @randevuSayisi randevu kaydı var; bekleyen/onaylı randevusu varsa silme işlemi engellenir.</span>
+    }
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, sil</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+</form>

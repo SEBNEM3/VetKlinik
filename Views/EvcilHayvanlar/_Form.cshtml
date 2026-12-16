@@ -1,0 +1,62 @@
+@model EvcilHayvan
+@{
+    var turler = new[] { "Kedi", "Köpek", "Kuş", "Tavşan", "Hamster", "Balık", "Sürüngen", "Diğer" };
+}
+<div asp-validation-summary="ModelOnly" class="mb-2"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Tur" class="form-label"></label>
+        <select asp-for="Tur" class="form-select" asp-items="@(new SelectList(turler))">
+            <option value="">-- Seçiniz --</option>
+        </select>
+        <span asp-validation-for="Tur"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" />
+        <span asp-validation-for="Irk"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Cinsiyet" class="form-label"></label>
+        <select asp-for="Cinsiyet" class="form-select">
+            <option value="">-- Belirtilmedi --</option>
+            <option>Dişi</option>
+            <option>Erkek</option>
+        </select>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input asp-for="DogumTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DogumTarihi"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Kilo" class="form-label"></label>
+        <input asp-for="Kilo" class="form-control" placeholder="Örn: 4.5" />
+        <span asp-validation-for="Kilo"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label class="form-label" for="fotograf">Fotoğraf (isteğe bağlı, en fazla 2 MB)</label>
+    <input type="file" name="fotograf" id="fotograf" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+    <span class="field-validation-error">@Html.ValidationMessage("fotograf")</span>
+    @if (!string.IsNullOrEmpty(Model.FotografYolu))
+    {
+        <div class="mt-2 d-flex align-items-center gap-3">
+            <img src="@Model.FotografYolu" class="hayvan-foto-kucuk" alt="@Model.Ad" />
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fotografiKaldir" value="true" id="fotografiKaldir" />
+                <label class="form-check-label" for="fotografiKaldir">Mevcut fotoğrafı kaldır</label>
+            </div>
+        </div>
+    }
+</div>

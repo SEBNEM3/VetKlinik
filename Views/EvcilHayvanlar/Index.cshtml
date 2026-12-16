@@ -1,0 +1,60 @@
+@model List<EvcilHayvan>
+@{
+    ViewData["Title"] = User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Evcil Hayvanlar";
+    string? arama = ViewBag.Arama;
+    string? tur = ViewBag.Tur;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="text-vet mb-0">@ViewData["Title"]</h2>
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <a class="btn btn-vet" asp-action="Create">+ Hayvan Ekle</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5"><input name="arama" value="@arama" class="form-control" placeholder="Ad veya ırk ara..." /></div>
+    <div class="col-md-3">
+        <select name="tur" class="form-select" asp-items="@(new SelectList(new[] { "Kedi", "Köpek", "Kuş", "Tavşan", "Hamster", "Balık", "Sürüngen", "Diğer" }, tur))">
+            <option value="">Tüm türler</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-outline-vet w-100">Filtrele</button></div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Kayıtlı evcil hayvan bulunamadı.</div>
+}
+<div class="row g-3">
+    @foreach (var h in Model)
+    {
+        <div class="col-md-4">
+            <div class="card h-100 kart-hover">
+                @if (!string.IsNullOrEmpty(h.FotografYolu))
+                {
+                    <img src="@h.FotografYolu" class="card-img-top" style="height:180px;object-fit:cover" alt="@h.Ad" />
+                }
+                <div class="card-body">
+                    <h5 class="card-title">
+                        @(h.Tur switch { "Kedi" => "🐱", "Köpek" => "🐶", "Kuş" => "🐦", "Tavşan" => "🐰", "Balık" => "🐟", _ => "🐾" })
+                        @h.Ad
+                    </h5>
+                    <p class="card-text small mb-1">@h.Tur · @h.Irk · @h.Cinsiyet</p>
+                    <p class="card-text small mb-1">@h.Yas · @h.Kilo.ToString("0.##") kg</p>
+                    @if (!User.IsInRole(Roller.Uye))
+                    {
+                        <p class="card-text small text-muted mb-0">Sahibi: @(h.Sahip?.AdSoyad)</p>
+                    }
+                </div>
+                <div class="card-footer bg-white">
+                    <a class="btn btn-sm btn-vet" asp-action="Details" asp-route-id="@h.Id">Detay</a>
+                    @if (User.IsInRole(Roller.Uye))
+                    {
+                        <a class="btn btn-sm btn-outline-vet" asp-controller="Randevular" asp-action="Create" asp-route-hayvanId="@h.Id">Randevu Al</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

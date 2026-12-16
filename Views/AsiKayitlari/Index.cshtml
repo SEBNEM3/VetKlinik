@@ -1,0 +1,38 @@
+@model List<AsiKaydi>
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+    string? filtre = ViewBag.Filtre;
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+<h2 class="text-vet mb-3">💉 Aşı Takvimi</h2>
+<div class="mb-3">
+    <a class="btn btn-sm @(string.IsNullOrEmpty(filtre) ? "btn-vet" : "btn-outline-vet")" asp-action="Index">Tümü</a>
+    <a class="btn btn-sm @(filtre == "yaklasan" ? "btn-vet" : "btn-outline-vet")" asp-action="Index" asp-route-filtre="yaklasan">30 gün içinde</a>
+    <a class="btn btn-sm @(filtre == "geciken" ? "btn-danger" : "btn-outline-danger")" asp-action="Index" asp-route-filtre="geciken">Sonraki dozu geçmiş</a>
+</div>
+<table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>Hayvan</th><th>Aşı</th><th>Yapıldı</th><th>Sonraki Doz</th><th>Durum</th>@if (!User.IsInRole(Roller.Uye)) { <th>Sahibi</th> }</tr></thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            int? kalan = a.SonrakiDozTarihi.HasValue ? a.SonrakiDozTarihi.Value.DayNumber - bugun.DayNumber : null;
+            <tr>
+                <td><a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@a.EvcilHayvanId">@(a.EvcilHayvan?.Ad)</a></td>
+                <td>@a.AsiAdi</td>
+                <td>@a.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
+                <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                <td>
+                    @if (kalan == null) { <span class="badge bg-secondary">Tek doz</span> }
+                    else if (kalan < 0) { <span class="badge bg-danger">@(-kalan) gün geçti</span> }
+                    else if (kalan <= 30) { <span class="badge bg-warning text-dark">@kalan gün kaldı</span> }
+                    else { <span class="badge bg-success">@kalan gün</span> }
+                </td>
+                @if (!User.IsInRole(Roller.Uye)) { <td class="small">@(a.EvcilHayvan?.Sahip?.AdSoyad)</td> }
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="6" class="text-muted">Kayıt bulunamadı.</td></tr>
+        }
+    </tbody>
+</table>
