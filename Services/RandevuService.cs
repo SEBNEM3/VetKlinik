@@ -158,18 +158,28 @@ public class RandevuService : IRandevuService
                    $"Seçilen {bas:HH:mm}-{bit:HH:mm} aralığı ({hizmet.SureDakika} dk) bu saatlere sığmıyor.";
         }
 
-        // Hekimin başka randevusuyla çakışma
+        // 1) Önce aynı hayvanın o saatte başka randevusu var mı? (kullanıcıya en anlaşılır mesaj)
+        var hayvanRandevulari = await GunlukAktifRandevularAsync(
+            _db.Randevular.Include(r => r.Hizmet).Include(r => r.Veteriner).Where(r => r.EvcilHayvanId == hayvan.Id),
+            bas, haricRandevuId);
+        var hayvanCakisan = hayvanRandevulari.FirstOrDefault(r => Cakisiyor(bas, bit, r.BaslangicZamani, r.BitisZamani));
+        if (hayvanCakisan != null)
+        {
+            // Birebir aynı randevu tekrar alınmaya çalışılıyorsa
+            if (hayvanCakisan.VeterinerId == vet.Id && hayvanCakisan.HizmetId == hizmet.Id && hayvanCakisan.BaslangicZamani == bas)
+                return $"{hayvan.Ad} için {bas:dd.MM.yyyy HH:mm} saatinde {vet.TamAd} ile '{hizmet.Ad}' randevusu zaten oluşturulmuş " +
+                       $"(durumu: {hayvanCakisan.Durum.Ad()}). 'Randevularım' sayfasından görebilirsiniz.";
+
+            return $"{hayvan.Ad} için {hayvanCakisan.BaslangicZamani:HH:mm}-{hayvanCakisan.BitisZamani:HH:mm} arasında zaten bir randevunuz var " +
+                   $"({hayvanCakisan.Hizmet?.Ad}, {hayvanCakisan.Veteriner?.TamAd}). Aynı hayvana aynı anda iki randevu alınamaz.";
+        }
+
+        // 2) Hekimin başka (başka bir hayvana ait) randevusuyla çakışma
         var hekimRandevulari = await GunlukAktifRandevularAsync(_db.Randevular.Where(r => r.VeterinerId == vet.Id), bas, haricRandevuId);
         var cakisan = hekimRandevulari.FirstOrDefault(r => Cakisiyor(bas, bit, r.BaslangicZamani, r.BitisZamani));
         if (cakisan != null)
             return $"{vet.TamAd} {cakisan.BaslangicZamani:HH:mm}-{cakisan.BitisZamani:HH:mm} arasında başka bir randevudadır. " +
                    $"'{hizmet.Ad}' {hizmet.SureDakika} dk sürdüğü için {bas:HH:mm}-{bit:HH:mm} aralığı bununla çakışıyor.";
-
-        // Aynı hayvanın aynı saatte başka randevusu olamaz
-        var hayvanRandevulari = await GunlukAktifRandevularAsync(_db.Randevular.Where(r => r.EvcilHayvanId == hayvan.Id), bas, haricRandevuId);
-        var hayvanCakisan = hayvanRandevulari.FirstOrDefault(r => Cakisiyor(bas, bit, r.BaslangicZamani, r.BitisZamani));
-        if (hayvanCakisan != null)
-            return $"{hayvan.Ad} için {hayvanCakisan.BaslangicZamani:HH:mm}-{hayvanCakisan.BitisZamani:HH:mm} arasında zaten bir randevu var.";
 
         return null; // uygun
     }
