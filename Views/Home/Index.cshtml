@@ -1,0 +1,180 @@
+@model AnaSayfaViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var kultur = System.Globalization.CultureInfo.CurrentCulture;
+
+    // Hizmet adına göre ikon seçimi
+    string HizmetIkonu(string ad) =>
+        ad.Contains("Aşı") ? "💉" :
+        ad.Contains("Kısır") ? "🩺" :
+        ad.Contains("Diş") ? "🦷" :
+        ad.Contains("Tıraş") || ad.Contains("Bakım") ? "✂️" :
+        ad.Contains("Dermatoloji") ? "🧴" : "🐾";
+
+    // "Şebnem Şahin" -> "ŞŞ"
+    string BasHarfler(string adSoyad) =>
+        string.Concat(adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0], kultur)));
+
+    bool uye = User.IsInRole(Roller.Uye);
+    bool girisYok = User.Identity?.IsAuthenticated != true;
+}
+
+<!-- ================= KARŞILAMA ================= -->
+<section class="hero p-4 p-md-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="hero-rozet mb-3">🐾 Online randevu · Aşı takibi · Yapay zekâ asistanı</span>
+            <h1 class="display-5 fw-bold mt-3 mb-3">@(Model.Klinik?.Ad ?? "ŞebVet Veteriner Kliniği")</h1>
+            <p class="lead mb-4">Patili dostlarınızın sağlığı için uzman hekimlerimizle yanınızdayız.
+                Randevunuzu saniyeler içinde alın, aşı takvimini kaçırmayın.</p>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                @if (uye)
+                {
+                    <a class="btn btn-light btn-lg px-4 fw-semibold text-vet" asp-controller="Randevular" asp-action="Create">Hemen Randevu Al</a>
+                    <a class="btn btn-outline-light btn-lg px-4" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a>
+                }
+                else if (girisYok)
+                {
+                    <a class="btn btn-light btn-lg px-4 fw-semibold text-vet" asp-controller="Account" asp-action="Register">Ücretsiz Üye Ol</a>
+                    <a class="btn btn-outline-light btn-lg px-4" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                }
+                else
+                {
+                    <a class="btn btn-light btn-lg px-4 fw-semibold text-vet" asp-controller="Randevular" asp-action="Index">Randevulara Git</a>
+                }
+            </div>
+
+            @if (Model.Klinik != null)
+            {
+                <div class="d-flex flex-wrap gap-2 small">
+                    <span class="hero-bilgi">🕘 @Model.Klinik.AcilisSaati.ToString("HH:mm") - @Model.Klinik.KapanisSaati.ToString("HH:mm")</span>
+                    @if (!string.IsNullOrEmpty(Model.Klinik.Telefon)) { <span class="hero-bilgi">📞 @Model.Klinik.Telefon</span> }
+                    @if (!string.IsNullOrEmpty(Model.Klinik.Adres)) { <span class="hero-bilgi">📍 @Model.Klinik.Adres</span> }
+                </div>
+            }
+        </div>
+        <div class="col-lg-5 text-center">
+            <img src="~/img/logo.svg" class="hero-logo" alt="ŞebVet logosu" />
+            <div class="row mt-4 g-2 text-center">
+                <div class="col-4"><div class="hero-bilgi"><div class="fs-3 fw-bold">@Model.Veterinerler.Count</div><div class="small">Uzman hekim</div></div></div>
+                <div class="col-4"><div class="hero-bilgi"><div class="fs-3 fw-bold">@Model.Hizmetler.Count</div><div class="small">Hizmet</div></div></div>
+                <div class="col-4"><div class="hero-bilgi"><div class="fs-3 fw-bold">@(Model.Veterinerler.SelectMany(v => v.MusaitlikSaatleri).Select(m => m.Gun).Distinct().Count())</div><div class="small">Gün / hafta</div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= NEDEN ŞEBVET ================= -->
+<section class="mb-5">
+    <h3 class="bolum-baslik mb-4">Neden ŞebVet?</h3>
+    <div class="row g-3">
+        @{
+            var ozellikler = new[]
+            {
+                ("📅", "Online Randevu", "Hekimin müsait saatlerini görün, çakışma derdi olmadan randevu alın."),
+                ("💉", "Aşı Takibi", "Geçmiş aşılar ve yaklaşan dozlar tek ekranda, geciken dozlar uyarılı."),
+                ("🩺", "Muayene Geçmişi", "Her muayenenin hekim notu evcil dostunuzun dosyasında saklanır."),
+                ("🤖", "Yapay Zekâ Asistanı", "\"Pamuk'un sonraki aşısı ne zaman?\" diye sorun, asistan cevaplasın.")
+            };
+        }
+        @foreach (var (ikon, baslik, aciklama) in ozellikler)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <div class="card h-100 kart-hover border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="ozellik-ikon">@ikon</div>
+                        <h5 class="mb-2">@baslik</h5>
+                        <p class="text-muted small mb-0">@aciklama</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ================= HİZMETLER ================= -->
+<section class="mb-5">
+    <h3 class="bolum-baslik mb-4">Hizmetlerimiz</h3>
+    <div class="row g-3">
+        @foreach (var h in Model.Hizmetler)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 kart-hover">
+                    <div class="card-body d-flex gap-3">
+                        <div class="hizmet-ikon">@HizmetIkonu(h.Ad)</div>
+                        <div>
+                            <h5 class="mb-1">@h.Ad</h5>
+                            <p class="text-muted small mb-2">@h.Aciklama</p>
+                            <span class="small text-muted me-2">⏱ @h.SureDakika dk</span>
+                            <span class="hizmet-fiyat small">@h.Ucret.ToString("N0") ₺</span>
+                        </div>
+                    </div>
+                    @if (uye)
+                    {
+                        <div class="card-footer bg-white border-0 pt-0">
+                            <a class="btn btn-sm btn-outline-vet w-100" asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@h.Id">Bu hizmet için randevu al</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ================= HEKİMLER ================= -->
+<section class="mb-5">
+    <h3 class="bolum-baslik mb-4">Veteriner Hekimlerimiz</h3>
+    <div class="row g-3">
+        @foreach (var v in Model.Veterinerler)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 kart-hover text-center">
+                    <div class="card-body">
+                        <div class="hekim-avatar">@BasHarfler(v.AdSoyad)</div>
+                        <h5 class="mb-0">@v.AdSoyad</h5>
+                        <div class="small text-muted mb-2">@v.Unvan</div>
+                        <div class="mb-2">
+                            @foreach (var u in v.Uzmanliklar)
+                            {
+                                <span class="badge badge-lila rounded-pill me-1">@u.Ad</span>
+                            }
+                        </div>
+                        <p class="small text-muted">@v.Biyografi</p>
+                        <p class="small mb-1"><strong>Hizmetler:</strong> @string.Join(", ", v.Hizmetler.Where(x => x.Aktif).Select(x => x.Ad))</p>
+                        <p class="small mb-0"><strong>Çalışma günleri:</strong>
+                            @string.Join(", ", v.MusaitlikSaatleri.Select(m => m.Gun).Distinct()
+                                .OrderBy(g => ((int)g + 6) % 7)
+                                .Select(g => kultur.DateTimeFormat.GetAbbreviatedDayName(g)))
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ================= İLETİŞİM ================= -->
+@if (Model.Klinik != null)
+{
+    <section class="iletisim-serit p-4 p-md-5 d-md-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3 mb-3 mb-md-0">
+            <img src="~/img/logo.svg" width="56" height="56" alt="" />
+            <div>
+                <h4 class="mb-1">Dostunuzun sağlığı bizim için önemli</h4>
+                <div class="text-muted small">
+                    @Model.Klinik.Adres
+                    @if (!string.IsNullOrEmpty(Model.Klinik.Email)) { <span> · ✉️ @Model.Klinik.Email</span> }
+                </div>
+            </div>
+        </div>
+        @if (uye)
+        {
+            <a class="btn btn-vet btn-lg px-4" asp-controller="Randevular" asp-action="Create">Randevu Al</a>
+        }
+        else if (girisYok)
+        {
+            <a class="btn btn-vet btn-lg px-4" asp-controller="Account" asp-action="Register">Hemen Üye Ol</a>
+        }
+    </section>
+}

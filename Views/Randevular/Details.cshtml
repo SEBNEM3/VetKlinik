@@ -1,0 +1,100 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    bool admin = User.IsInRole(Roller.Admin);
+    bool hekim = ViewBag.Hekim;
+    bool sahip = ViewBag.Sahip;
+    bool onaylayabilir = (admin || hekim) && Model.Durum == RandevuDurumu.Bekliyor;
+    bool notGirebilir = (admin || hekim) && (Model.Durum == RandevuDurumu.Onaylandi || Model.Durum == RandevuDurumu.Tamamlandi);
+    bool iptalEdebilir = (admin || sahip) && (Model.Durum == RandevuDurumu.Bekliyor || Model.Durum == RandevuDurumu.Onaylandi);
+    bool duzenleyebilir = (admin || sahip) && Model.Durum == RandevuDurumu.Bekliyor;
+    bool silebilir = admin || (sahip && Model.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.IptalEdildi or RandevuDurumu.Reddedildi);
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="text-vet mb-0">Randevu #@Model.Id</h2>
+    <span class="badge fs-6 bg-@Model.Durum.Renk()">@Model.Durum.Ad()</span>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Tarih</dt><dd class="col-sm-8">@Model.BaslangicZamani.ToString("dd MMMM yyyy, dddd")</dd>
+                    <dt class="col-sm-4">Saat</dt><dd class="col-sm-8">@Model.BaslangicZamani.ToString("HH:mm") - @Model.BitisZamani.ToString("HH:mm") (@Model.SureDakika dk)</dd>
+                    <dt class="col-sm-4">Evcil hayvan</dt>
+                    <dd class="col-sm-8"><a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@(Model.EvcilHayvan?.Ad)</a> (@(Model.EvcilHayvan?.Tur))</dd>
+                    <dt class="col-sm-4">Sahibi</dt><dd class="col-sm-8">@(Model.EvcilHayvan?.Sahip?.AdSoyad)</dd>
+                    <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@(Model.Hizmet?.Ad)</dd>
+                    <dt class="col-sm-4">Hekim</dt><dd class="col-sm-8">@(Model.Veteriner?.TamAd)</dd>
+                    <dt class="col-sm-4">Ücret</dt><dd class="col-sm-8">@Model.Ucret.ToString("N2") ₺</dd>
+                    <dt class="col-sm-4">Sahibin notu</dt><dd class="col-sm-8">@(Model.SahipNotu ?? "-")</dd>
+                    @if (Model.Durum == RandevuDurumu.Reddedildi)
+                    {
+                        <dt class="col-sm-4 text-danger">Red nedeni</dt><dd class="col-sm-8 text-danger">@Model.RedNedeni</dd>
+                    }
+                    <dt class="col-sm-4">Oluşturulma</dt><dd class="col-sm-8 small text-muted">@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (duzenleyebilir)
+            {
+                <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+            }
+            @if (iptalEdebilir)
+            {
+                <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" data-onay="Randevu iptal edilsin mi?">
+                    <button class="btn btn-outline-warning">İptal Et</button>
+                </form>
+            }
+            @if (silebilir)
+            {
+                <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
+            }
+            <a class="btn btn-link" asp-action="Index">Listeye dön</a>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        @if (onaylayabilir)
+        {
+            <div class="card border-warning mb-3">
+                <div class="card-header bg-warning-subtle"><strong>Onay Bekliyor</strong></div>
+                <div class="card-body">
+                    <form asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="mb-3">
+                        <button class="btn btn-success w-100">✔ Onayla</button>
+                    </form>
+                    <form asp-action="Reddet" asp-route-id="@Model.Id" method="post">
+                        <textarea name="redNedeni" class="form-control mb-2" rows="2" maxlength="300" placeholder="Red nedeni (isteğe bağlı)"></textarea>
+                        <button class="btn btn-outline-danger w-100">✖ Reddet</button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        @if (notGirebilir)
+        {
+            <div class="card border-primary">
+                <div class="card-header"><strong>🩺 Muayene Notu</strong></div>
+                <div class="card-body">
+                    <form asp-action="MuayeneNotu" asp-route-id="@Model.Id" method="post">
+                        <textarea name="muayeneNotu" class="form-control mb-2" rows="5" maxlength="2000" required
+                                  placeholder="Bulgular, tanı, tedavi, öneriler...">@Model.MuayeneNotu</textarea>
+                        <button class="btn btn-primary w-100">
+                            @(Model.Durum == RandevuDurumu.Onaylandi ? "Kaydet ve Randevuyu Tamamla" : "Notu Güncelle")
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(Model.MuayeneNotu))
+        {
+            <div class="card">
+                <div class="card-header"><strong>🩺 Muayene Notu</strong></div>
+                <div class="card-body" style="white-space:pre-line">@Model.MuayeneNotu</div>
+            </div>
+        }
+    </div>
+</div>

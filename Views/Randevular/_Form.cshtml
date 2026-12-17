@@ -1,0 +1,50 @@
+@model RandevuFormViewModel
+@*
+    Randevu formu. Hizmet ve tarih seçilince randevu.js, REST API'den
+    GET /api/veterinerler/uygun?hizmetId=..&tarih=.. ile boş hekim/saatleri çeker ve buton olarak çizer.
+    Kullanıcı bir saate tıklayınca gizli VeterinerId ve Saat alanları doldurulur.
+    Sunucu yine de tüm kontrolleri (müsaitlik, çakışma) RandevuService ile tekrar yapar.
+*@
+<div asp-validation-summary="All" class="alert alert-danger" id="hataOzeti"></div>
+
+<input type="hidden" asp-for="VeterinerId" />
+<input type="hidden" asp-for="Saat" />
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="EvcilHayvanId" class="form-label"></label>
+        <select asp-for="EvcilHayvanId" asp-items="Model.Hayvanlar" class="form-select">
+            <option value="0">-- Seçiniz --</option>
+        </select>
+        <span asp-validation-for="EvcilHayvanId"></span>
+    </div>
+    <div class="col-md-5 mb-3">
+        <label asp-for="HizmetId" class="form-label"></label>
+        <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select">
+            <option value="0">-- Seçiniz --</option>
+        </select>
+        <span asp-validation-for="HizmetId"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Tarih" class="form-label"></label>
+        <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+               min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Tarih"></span>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header bg-white"><strong>Uygun hekim ve saatler</strong>
+        <span class="small text-muted">(hekimin müsaitliği, mevcut randevular ve hizmet süresi dikkate alınır)</span></div>
+    <div class="card-body" id="uygunSaatler"
+         data-secili-veteriner="@Model.VeterinerId" data-secili-saat="@Model.Saat" data-haric-randevu="@(Model.Id > 0 ? Model.Id.ToString() : "")">
+        <span class="text-muted">Hizmet ve tarih seçiniz.</span>
+    </div>
+    <div class="card-footer bg-white small" id="seciliBilgi">Henüz saat seçilmedi.</div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="SahipNotu" class="form-label"></label>
+    <textarea asp-for="SahipNotu" class="form-control" rows="2" placeholder="Şikâyet, özel durum vb."></textarea>
+    <span asp-validation-for="SahipNotu"></span>
+</div>

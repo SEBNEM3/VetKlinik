@@ -1,0 +1,64 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevular";
+    RandevuDurumu? durum = ViewBag.Durum;
+    bool gecmis = ViewBag.Gecmis;
+    bool uye = User.IsInRole(Roller.Uye);
+    bool hekimVeyaAdmin = User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin);
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="text-vet mb-0">@(uye ? "Randevularım" : "Randevular")</h2>
+    @if (uye)
+    {
+        <a class="btn btn-vet" asp-action="Create">+ Randevu Al</a>
+    }
+</div>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link @(!gecmis ? "active" : "")" asp-action="Index" asp-route-durum="@durum">Yaklaşan</a></li>
+    <li class="nav-item"><a class="nav-link @(gecmis ? "active" : "")" asp-action="Index" asp-route-durum="@durum" asp-route-gecmis="true">Geçmiş</a></li>
+</ul>
+<div class="mb-3">
+    <a class="btn btn-sm @(durum == null ? "btn-vet" : "btn-outline-vet")" asp-action="Index" asp-route-gecmis="@gecmis">Tümü</a>
+    @foreach (var d in Enum.GetValues<RandevuDurumu>())
+    {
+        <a class="btn btn-sm @(durum == d ? "btn-" + d.Renk() : "btn-outline-" + d.Renk())" asp-action="Index" asp-route-durum="@d" asp-route-gecmis="@gecmis">@d.Ad()</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Randevu bulunamadı.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr><th>Tarih / Saat</th><th>Evcil Hayvan</th><th>Hizmet</th><th>Hekim</th><th class="text-end">Ücret</th><th>Durum</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.BaslangicZamani.ToString("dd.MM.yyyy ddd")<br /><strong>@r.BaslangicZamani.ToString("HH:mm") - @r.BitisZamani.ToString("HH:mm")</strong></td>
+                    <td>@(r.EvcilHayvan?.Ad)
+                        @if (!uye) { <div class="small text-muted">@(r.EvcilHayvan?.Sahip?.AdSoyad)</div> }
+                    </td>
+                    <td>@(r.Hizmet?.Ad) <div class="small text-muted">@r.SureDakika dk</div></td>
+                    <td>@(r.Veteriner?.TamAd)</td>
+                    <td class="text-end">@r.Ucret.ToString("N2") ₺</td>
+                    <td><span class="badge bg-@r.Durum.Renk()">@r.Durum.Ad()</span></td>
+                    <td class="text-end text-nowrap">
+                        @if (hekimVeyaAdmin && r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-success">Onayla</button>
+                            </form>
+                        }
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@r.Id">Detay</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
