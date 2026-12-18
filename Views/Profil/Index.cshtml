@@ -1,0 +1,80 @@
+@model AppUser
+@{
+    ViewData["Title"] = "Profilim";
+    var yeniAnahtar = TempData["YeniAnahtar"] as string;
+    string mcpAdresi = ViewBag.McpAdresi;
+    string ornekAnahtar = yeniAnahtar ?? "ANAHTARINIZ";
+}
+<h2 class="text-vet mb-3">Profilim</h2>
+<div class="row">
+    <div class="col-lg-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>@Model.AdSoyad</h5>
+                <p class="mb-1">@Model.Email</p>
+                <p class="mb-1">Rol: <span class="badge bg-secondary">@ViewBag.Roller</span></p>
+                <p class="small text-muted mb-0">Üyelik: @Model.KayitTarihi.ToString("dd.MM.yyyy")</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white"><strong>🤖 Yapay Zekâ Asistanı Bağlantısı (MCP)</strong></div>
+            <div class="card-body">
+                <p class="small">Claude Desktop, VS Code veya MCP Inspector gibi bir yapay zekâ asistanını bu uygulamaya bağlayarak
+                    <em>"Pamuk'un bir sonraki aşısı ne zaman?"</em> gibi sorular sorabilir, boş saatleri öğrenip randevu oluşturabilirsiniz.
+                    Asistan <strong>sadece sizin verilerinizi</strong> görebilir.</p>
+
+                @if (yeniAnahtar != null)
+                {
+                    <div class="alert alert-warning">
+                        <strong>Yeni anahtarınız (sadece şimdi gösteriliyor, kopyalayın):</strong>
+                        <div class="input-group mt-2">
+                            <input class="form-control font-monospace" id="anahtar" value="@yeniAnahtar" readonly />
+                            <button class="btn btn-outline-dark" type="button" onclick="navigator.clipboard.writeText(document.getElementById('anahtar').value)">Kopyala</button>
+                        </div>
+                    </div>
+                }
+
+                <p>Durum:
+                    @if (Model.McpTokenHash != null) { <span class="badge bg-success">Anahtar tanımlı</span> }
+                    else { <span class="badge bg-secondary">Anahtar yok</span> }
+                </p>
+
+                <div class="d-flex gap-2 mb-3">
+                    <form asp-action="AnahtarOlustur" method="post"
+                          data-onay="@(Model.McpTokenHash != null ? "Yeni anahtar oluşturulursa eskisi geçersiz olur. Devam edilsin mi?" : "Anahtar oluşturulsun mu?")">
+                        <button class="btn btn-vet">@(Model.McpTokenHash != null ? "Yeni Anahtar Oluştur" : "Anahtar Oluştur")</button>
+                    </form>
+                    @if (Model.McpTokenHash != null)
+                    {
+                        <form asp-action="AnahtarSil" method="post" data-onay="Anahtar iptal edilsin mi?">
+                            <button class="btn btn-outline-danger">Anahtarı İptal Et</button>
+                        </form>
+                    }
+                </div>
+
+                <h6>MCP sunucu adresi</h6>
+                <pre class="kod">@mcpAdresi</pre>
+
+                <h6>MCP Inspector ile test</h6>
+                <pre class="kod">npx @@modelcontextprotocol/inspector
+Transport Type: Streamable HTTP
+URL: @mcpAdresi
+Authentication &gt; Header: Authorization = Bearer @ornekAnahtar</pre>
+
+                <h6>Claude Desktop yapılandırması (claude_desktop_config.json)</h6>
+                <pre class="kod">{
+  "mcpServers": {
+    "vetklinik": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "@mcpAdresi",
+               "--header", "Authorization: Bearer @ornekAnahtar"]
+    }
+  }
+}</pre>
+            </div>
+        </div>
+    </div>
+</div>
