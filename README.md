@@ -5,7 +5,7 @@
 | **Proje başlığı** | Veteriner Kliniği Randevu ve Hasta Takip Sistemi |
 | **Öğrenci numarası** | b241200379 |
 | **Adı soyadı** | Şebnem Şahin |
-| **Ders grubu** | _DERS GRUBUNU YAZ_ |
+| **Ders grubu** | ISE309 Web Programlama — 1. Öğretim A |
 | **GitHub bağlantısı** | https://github.com/SEBNEM3/VetKlinik |
 
 Sakarya Üniversitesi · Web Programlama Dersi · 2026-2027 Güz Dönemi Proje Ödevi
@@ -167,8 +167,6 @@ erDiagram
 
 ## 6. Ekran Görüntüleri
 
-> `docs/ekran/` klasörüne görüntüleri ekleyin.
-
 | | |
 |---|---|
 | Ana sayfa ![](docs/ekran/anasayfa.png) | Randevu alma (uygun saatler) ![](docs/ekran/randevu-al.png) |
@@ -266,7 +264,7 @@ Uç: **`/mcp`** (Streamable HTTP). Sadece geçerli bir kişisel anahtarla erişi
 | | |
 |---|---|
 | Araç listesi ![](docs/ekran/mcp-araclar.png) | `asi_takvimi("Pamuk")` ![](docs/ekran/mcp-asi.png) |
-| `uygun_saatler` ![](docs/ekran/mcp-uygun.png) | `randevu_olustur` (çakışma + başarı) ![](docs/ekran/mcp-randevu.png) |
+| `uygun_saatler` ![](docs/ekran/mcp-uygun.png) | `randevu_olustur` (çakışma uyarısı) ![](docs/ekran/mcp-randevu.png) |
 
 ## 9. Proje Yapısı
 
